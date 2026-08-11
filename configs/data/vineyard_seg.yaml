@@ -11,10 +11,7 @@ path: vineyard_seg
 train: images/train
 val: images/val
 
-# One class per grape bunch ripeness stage, green through harvest-ready.
-# Rename/add stages here as the labeling scheme evolves — nothing downstream
-# hardcodes these ids (ARCHITECTURE.md §4.1).
+# Single class: grape bunch detection/segmentation only, no ripeness
+# distinction. Nothing downstream hardcodes this id (ARCHITECTURE.md §4.1).
 names:
-  0: green
-  1: veraison
-  2: ripe
+  0: grape

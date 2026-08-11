@@ -2,16 +2,14 @@
 
 ![grape-bench cover](docs/assets/cover.png)
 
-A bench for **detecting and tracking vineyard grape bunches through their ripeness
-stages** — from green, through veraison, to fully grown and harvest-ready — in video
-walked or driven through a vineyard row. Under the hood it's a YOLO instance
-segmentation + multi-object tracking pipeline: fine-tune YOLO-seg to segment and
-classify grape bunches by ripeness stage, run and compare trackers (ByteTrack vs
-BoT-SORT) to follow individual bunches across frames, score them (HOTA / MOTA / IDF1),
-and produce mask overlays, annotated tracking videos, and comparison charts. The
-per-bunch identity tracking is what turns a single frame's ripeness read into
-something useful over a whole row: counting bunches once instead of every frame they
-appear in, and watching individual bunches progress toward harvest.
+A bench for **detecting and tracking vineyard grape bunches** in video walked or
+driven through a vineyard row. Under the hood it's a YOLO instance segmentation +
+multi-object tracking pipeline: fine-tune YOLO-seg to segment grape bunches, run and
+compare trackers (ByteTrack vs BoT-SORT) to follow individual bunches across frames,
+score them (HOTA / MOTA / IDF1), and produce mask overlays, annotated tracking videos,
+and comparison charts. The per-bunch identity tracking is what turns a single frame's
+detections into something useful over a whole row: counting bunches once instead of
+every frame they appear in.
 
 Full developer-facing contract — directory layout, artifact schemas, module
 contracts, naming conventions — lives in **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
@@ -40,18 +38,15 @@ Two environment variables matter, both optional:
 
 ## Dataset
 
-Labels are YOLO-seg polygons, one class per ripeness stage — see
+Labels are YOLO-seg polygons, a single class covering any grape bunch — see
 `configs/data/vineyard_seg.yaml`:
 
 | id | class | meaning |
 |---|---|---|
-| 0 | `green` | unripe, still growing |
-| 1 | `veraison` | color change under way, not yet harvest-ready |
-| 2 | `ripe` | full growth, ready to be harvested |
+| 0 | `grape` | any grape bunch, regardless of ripeness |
 
-Class ids are always resolved from this config, never hardcoded (see
-ARCHITECTURE.md §4.1) — add or rename stages there and everything downstream
-(training, artifacts, overlays, figures) picks it up.
+The class id is always resolved from this config, never hardcoded (see
+ARCHITECTURE.md §4.1).
 
 ## Quickstart
 
