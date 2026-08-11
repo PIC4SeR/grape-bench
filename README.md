@@ -15,6 +15,15 @@ Full developer-facing contract — directory layout, artifact schemas, module
 contracts, naming conventions — lives in **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
 This file is just the quickstart.
 
+## Demo
+
+Tracking in action — output of `scripts/run_tracking.py` rendered with
+`scripts/render_video.py` (step 4 of the [Quickstart](#quickstart) below):
+
+<p align="center">
+  <img src="docs/assets/track_row02_07_28_s1.gif" width="640" alt="Tracking demo">
+</p>
+
 ## Install
 
 Inside the devcontainer (`osrf/ros:jazzy-desktop-full` + CUDA), or any machine with
