@@ -1,0 +1,20 @@
+# Ultralytics YOLO-seg dataset spec.
+#
+# `path` resolves relative to $PT_DATA_ROOT (see src/segtrack/paths.py) unless
+# it is already absolute. train/trainer.py fails fast with an explicit
+# message if the resolved directory does not exist.
+#
+# PLACEHOLDER: the labeled dataset's exact directory name under PT_DATA_ROOT
+# is not yet known — see docs/ARCHITECTURE.md §10 "Open item". Update `path`
+# once the dataset lands.
+path: vineyard_seg
+train: images/train
+val: images/val
+
+# One class per grape bunch ripeness stage, green through harvest-ready.
+# Rename/add stages here as the labeling scheme evolves — nothing downstream
+# hardcodes these ids (ARCHITECTURE.md §4.1).
+names:
+  0: green
+  1: veraison
+  2: ripe

@@ -1,0 +1,16 @@
+# Baseline training recipe. Override at the CLI with repeatable --set:
+#   scripts/train_seg.py --config configs/train/yolo11s_seg_baseline.yaml \
+#     --data configs/data/vineyard_seg.yaml --set epochs=200 --set imgsz=1024
+model: yolo11s-seg.pt
+name: yolo11s_vineyard_baseline
+
+epochs: 100
+imgsz: 640
+batch: 16
+patience: 50
+seed: 0
+device: 0
+workers: 8
+
+# Ultralytics augmentation / optimizer defaults are left implicit; add keys
+# here to override them, e.g. lr0, optimizer, mosaic, degrees, ...

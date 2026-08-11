@@ -1,1 +1,35 @@
+# Core ML / CV
+ultralytics
+torch
+torchvision
+opencv-python
+numpy<2
 
+# Data / artifacts
+pandas
+pyarrow
+pycocotools
+pyyaml
+
+# Tracking metrics
+trackeval==1.3.0
+motmetrics
+lap
+
+# Video I/O
+imageio[ffmpeg]
+
+# Viz
+matplotlib
+seaborn
+
+# Experiment plumbing
+tensorboard
+
+# Notebooks
+jupyterlab
+ipykernel
+nbstripout
+
+# Tests
+pytest

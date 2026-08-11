@@ -1,0 +1,12 @@
+# Parameter grid consumed by scripts/sweep_trackers.py.
+# Each combination of `grid` values is applied as --set overrides on top of
+# `tracker` and run against every sequence, appending to
+# runs/eval/<name>/sweep_metrics.csv.
+train_run: yolo11s_vineyard_baseline
+tracker: configs/track/bytetrack.yaml
+sequences:
+  - run1_2026_03_27_cam0
+
+grid:
+  track_high_thresh: [0.2, 0.25, 0.3]
+  match_thresh: [0.7, 0.8, 0.9]

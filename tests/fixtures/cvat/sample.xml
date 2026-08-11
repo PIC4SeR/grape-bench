@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<annotations>
+  <version>1.1</version>
+  <meta>
+    <task>
+      <size>3</size>
+      <mode>interpolation</mode>
+      <original_size>
+        <width>100</width>
+        <height>80</height>
+      </original_size>
+    </task>
+  </meta>
+  <track id="0" label="grape_bunch">
+    <box frame="0" outside="0" occluded="0" keyframe="1" xtl="10.0" ytl="10.0" xbr="30.0" ybr="30.0"></box>
+    <box frame="1" outside="0" occluded="1" keyframe="1" xtl="12.0" ytl="12.0" xbr="32.0" ybr="32.0"></box>
+    <box frame="2" outside="1" occluded="0" keyframe="1" xtl="0.0" ytl="0.0" xbr="0.0" ybr="0.0"></box>
+  </track>
+  <track id="1" label="leaf">
+    <polygon frame="0" outside="0" occluded="0" keyframe="1" points="40.0,40.0;60.0,40.0;60.0,60.0;40.0,60.0"></polygon>
+  </track>
+</annotations>

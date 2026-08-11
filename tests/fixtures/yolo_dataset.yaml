@@ -1,0 +1,6 @@
+path: yolo_dataset
+train: images/train
+val: images/train
+names:
+  0: grape_bunch
+  1: leaf

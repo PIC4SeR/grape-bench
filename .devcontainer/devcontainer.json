@@ -1,0 +1,86 @@
+{
+    // This devcontainer configuration defines how VS Code should build and run
+    // the project container, including the user, mounted workspace, extensions,
+    // GPU access, desktop support, and post-creation setup steps.
+
+    // Container identity and the default user VS Code should attach as.
+    "name": "grape-bench-devcontainer",
+    "privileged": true,
+    "remoteUser": "root",
+
+    // Build the image from the local Dockerfile.
+    "build": {
+        "dockerfile": "Dockerfile"
+    },
+
+    // Workspace mount and default working directory inside the container.
+    "workspaceFolder": "/home/grape-bench",
+    "workspaceMount": "source=${localWorkspaceFolder},target=/home/grape-bench,type=bind",
+
+    // VS Code extensions needed for C++, Python, CMake, Git, and ROS work.
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "donjayamanne.python-extension-pack",
+                "eamodio.gitlens"
+            ]
+        }
+    },
+
+    // More editor customizations can be added here later.
+    // Example: settings, extra extensions, or custom tasks for the container.
+    // "customizations": {
+    //     "vscode": {
+    //         "settings": {
+    //             "python.defaultInterpreterPath": "/usr/bin/python3"
+    //         },
+    //         "extensions": [
+    //             "ms-python.python"
+    //         ]
+    //     }
+    // },
+
+    // More container environment variables can be added here later.
+    // Example: PYTHONPATH, NVIDIA settings, or application-specific variables.
+    // "containerEnv": {
+    //     "EXAMPLE_ENV": "value"
+    // },
+
+    // Enable a lightweight browser-accessible desktop environment.
+    "features": {
+        "ghcr.io/devcontainers/features/desktop-lite:1": {
+            "version": "latest"
+        }
+    },
+
+    // Expose container services needed from the host.
+    "forwardPorts": [
+        6080 // Web VNC for desktop access
+    ],
+
+
+    // Labels shown by VS Code for the forwarded ports.
+    "portsAttributes": {
+        "6080": {
+            "label": "Desktop (Web VNC)"
+        }
+    },
+
+    // Docker runtime arguments needed for NVIDIA GPU acceleration.
+    "runArgs": [
+        "--gpus=all", // GPU Support
+        "--runtime=nvidia"
+    ],
+
+
+    // Additional host storage mounted into the container.
+    "mounts": [
+        "source=/media/data,target=/media/data,type=bind",
+        "source=/media/nas,target=/media/nas,type=bind"
+    ],
+
+    // Runs once after the workspace mount is live: sets up the venv,
+    // editable install, and Jupyter kernel, then builds OpenVINS if that
+    // script has been added (see scripts/postcreate.sh).
+    "postCreateCommand": "bash scripts/postcreate.sh"
+}

@@ -1,0 +1,31 @@
+# Generated artifacts — everything lives under runs/, nothing here is versioned.
+runs/
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Weights / data / video — never committed (see ARCHITECTURE.md §2)
+*.pt
+*.pth
+*.onnx
+*.engine
+*.mp4
+*.avi
+*.mov
+
+# Editor / OS
+.vscode/
+.DS_Store
+
+# Test artifacts
+.pytest_cache/
+.coverage
