@@ -3,7 +3,7 @@ ultralytics
 torch
 torchvision
 opencv-python
-numpy<2
+numpy
 
 # Data / artifacts
 pandas
@@ -20,7 +20,7 @@ lap
 imageio[ffmpeg]
 
 # Viz
-matplotlib
+matplotlib>=3.9
 seaborn
 
 # Experiment plumbing

@@ -1,5 +1,6 @@
 # Generated artifacts — everything lives under runs/, nothing here is versioned.
 runs/
+data/
 
 # Python
 __pycache__/

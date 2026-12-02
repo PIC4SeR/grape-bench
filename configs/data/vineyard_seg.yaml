@@ -7,9 +7,9 @@
 # PLACEHOLDER: the labeled dataset's exact directory name under PT_DATA_ROOT
 # is not yet known — see docs/ARCHITECTURE.md §10 "Open item". Update `path`
 # once the dataset lands.
-path: vineyard_seg
+path: /home/grape-bench/data/dataset_completo
 train: images/train
-val: images/val
+val: images/test
 
 # Single class: grape bunch detection/segmentation only, no ripeness
 # distinction. Nothing downstream hardcodes this id (ARCHITECTURE.md §4.1).

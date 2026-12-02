@@ -21,7 +21,7 @@ Tracking in action — output of `scripts/run_tracking.py` rendered with
 `scripts/render_video.py` (step 4 of the [Quickstart](#quickstart) below):
 
 <p align="center">
-  <img src="docs/assets/track_row02_07_28_s1.gif" width="640" alt="Tracking demo">
+  <img src="docs/assets/track_row02_07_28_s1.gif" width="320" alt="Tracking demo">
 </p>
 
 ## Install
@@ -63,27 +63,27 @@ ARCHITECTURE.md §4.1).
 # 1. Train (long job — launch detached)
 scripts/tmux_run.sh train_baseline \
   python scripts/train_seg.py \
-    --config configs/train/yolo11s_seg_baseline.yaml \
+    --config configs/train/yolo11n_seg_baseline.yaml \
     --data   configs/data/vineyard_seg.yaml \
     --set epochs=200 --set imgsz=1024
 
 # 2. Track (the only step that re-runs the model on video)
 python scripts/run_tracking.py \
-  --weights runs/train/yolo11s_vineyard_baseline/weights/best.pt \
+  --weights runs/train/yolo11n_2026_grape_seg2/weights/best.pt \
   --source  /path/to/video.mp4 \
   --tracker configs/track/bytetrack.yaml \
-  --name    yolo11s_vineyard_baseline_bytetrack_conf25 \
+  --name    yolo11n_2026_grape_seg2_bytetrack_conf25 \
   --sequence run1_2026_03_27_cam0
 
 # 3. Score against ground truth (GPU-free, seconds)
 python scripts/eval_tracking.py \
   --gt    runs/gt/run1_2026_03_27_cam0 \
-  --track runs/track/yolo11s_vineyard_baseline_bytetrack_conf25/run1_2026_03_27_cam0 \
+  --track runs/track/yolo11n_2026_grape_seg2_bytetrack_conf25/run1_2026_03_27_cam0 \
   --name  bytetrack_vs_botsort_v1
 
 # 4. Render an annotated video (GPU-free)
 python scripts/render_video.py \
-  --run runs/track/yolo11s_vineyard_baseline_bytetrack_conf25/run1_2026_03_27_cam0 \
+  --run runs/track/yolo11n_2026_grape_seg2_bytetrack_conf25/run1_2026_03_27_cam0 \
   --source /path/to/video.mp4 \
   --out runs/figures/run1_2026_03_27_cam0_annotated.mp4
 ```

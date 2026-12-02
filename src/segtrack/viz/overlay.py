@@ -94,8 +94,12 @@ def draw_masks(
                 cv2.line(out, tuple(map(int, pts[j - 1])), tuple(map(int, pts[j])), trail_color, thickness=2, lineType=cv2.LINE_AA)
 
         if labels:
-            conf = confs[i] if confs is not None else float("nan")
-            text = f"{tid} | {clss[i]} | {conf:.2f}"
+            
+            if confs is False:
+                text = f"{tid} | {clss[i]}"
+            else:
+                conf = confs[i] if confs is not None else float("nan")
+                text = f"{tid} | {clss[i]} | {conf:.2f}"
             _draw_label_chip(out, x0, y0, text, color)
 
     return out

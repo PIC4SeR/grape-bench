@@ -4,7 +4,7 @@ appending to runs/eval/<name>/sweep_metrics.csv (ARCHITECTURE.md §4.5, §8).
 No library change needed to add a tracker to the grid — see configs/sweep/.
 
     scripts/sweep_trackers.py --config configs/sweep/tracker_grid_example.yaml \\
-        --weights runs/train/yolo11s_vineyard_baseline/weights/best.pt \\
+        --weights runs/train/yolo11n_2026_grape_seg2/weights/best.pt \\
         --source-dir /media/data/giorgio-audrito/videos \\
         --gt runs/gt/run1_2026_03_27_cam0 \\
         --name bytetrack_sweep_v1

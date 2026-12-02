@@ -1,14 +1,14 @@
 # Baseline training recipe. Override at the CLI with repeatable --set:
-#   scripts/train_seg.py --config configs/train/yolo11s_seg_baseline.yaml \
+#   scripts/train_seg.py --config configs/train/yolo11n_seg_baseline.yaml \
 #     --data configs/data/vineyard_seg.yaml --set epochs=200 --set imgsz=1024
-model: yolo11s-seg.pt
-name: yolo11s_vineyard_baseline
+model: yolo11n-seg.pt
+name: yolo11n_2026_grape_seg2
 
-epochs: 100
+epochs: 400
 imgsz: 640
-batch: 16
-patience: 50
-seed: 0
+batch: 32
+patience: 0
+seed: 72
 device: 0
 workers: 8
 

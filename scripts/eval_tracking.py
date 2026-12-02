@@ -5,8 +5,8 @@ GPU-free — reads GT and tracking-run artifacts only (§3).
 
     scripts/eval_tracking.py \\
         --gt runs/gt/run1_2026_03_27_cam0 \\
-        --track runs/track/yolo11s_vineyard_baseline_bytetrack_conf25/run1_2026_03_27_cam0 \\
-        --track runs/track/yolo11s_vineyard_baseline_botsort_reid/run1_2026_03_27_cam0 \\
+        --track runs/track/yolo11n_2026_grape_seg2_bytetrack_conf25/run1_2026_03_27_cam0 \\
+        --track runs/track/yolo11n_2026_grape_seg2_botsort_reid/run1_2026_03_27_cam0 \\
         --name bytetrack_vs_botsort_v1
 """
 

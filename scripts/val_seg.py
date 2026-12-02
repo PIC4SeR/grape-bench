@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Thin CLI: argparse -> load_config -> validate() (ARCHITECTURE.md §5, §8).
 
-    scripts/val_seg.py --weights runs/train/yolo11s_vineyard_baseline/weights/best.pt \\
+    scripts/val_seg.py --weights runs/train/yolo11n_2026_grape_seg2/weights/best.pt \\
         --data configs/data/vineyard_seg.yaml
 """
 

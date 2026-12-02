@@ -302,7 +302,7 @@ Example:
 ```bash
 scripts/tmux_run.sh train_baseline \
   python scripts/train_seg.py \
-    --config configs/train/yolo11s_seg_baseline.yaml \
+    --config configs/train/yolo11n_seg_baseline.yaml \
     --data   configs/data/vineyard_seg.yaml \
     --set epochs=200 --set imgsz=1024
 ```
@@ -313,8 +313,8 @@ scripts/tmux_run.sh train_baseline \
 
 | Thing | Scheme | Example |
 |---|---|---|
-| Training run | `<model>_<data>_<tag>` | `yolo11s_vineyard_baseline` |
-| Tracking run | `<train_run>_<tracker>_<tag>` | `yolo11s_vineyard_baseline_bytetrack_conf25` |
+| Training run | `<model>_<data>_<tag>` | `yolo11n_2026_grape_seg2` |
+| Tracking run | `<train_run>_<tracker>_<tag>` | `yolo11n_2026_grape_seg2_bytetrack_conf25` |
 | Sequence | `<site>_<date>_<cam>` | `run1_2026_03_27_cam0` |
 | Tracker config | `<algo>[_<variant>].yaml` | `botsort_reid.yaml` |
 | Eval run | `<comparison_name>` | `bytetrack_vs_botsort_v1` |
@@ -347,7 +347,7 @@ scripts/tmux_run.sh train_baseline \
 - **The venv is not optional.** The container is `osrf/ros:jazzy-desktop-full` and ships ROS's system OpenCV (`cv2 4.6.0` in `/usr/lib/python3/dist-packages`). Pip-installing `opencv-python` (an ultralytics dependency) system-wide lands in `/usr/local/...`, shadows it, and risks breaking `cv_bridge` and any future OpenVINS work in this container. Use `python3 -m venv --system-site-packages .venv`: ROS modules stay importable inside the venv, while torch/ultralytics/OpenCV stay out of `/usr`. Scripts run via `.venv/bin/python`; notebooks use the `segtrack` kernel registered from that venv.
 - **Numpy** pinned `<2` to match the ROS ABI and the existing 1.26.4.
 - **Disk**: `/media/data` ~95 % full (~103 G) and shared; workspace nvme has ~213 G. Artifacts default to `runs/` on the nvme — see `paths.py`.
-- **Key dependencies**: `ultralytics`, `torch`/`torchvision` (CUDA 12), `opencv-python`, `numpy<2`, `pandas`, `pyarrow`, `pycocotools`, `trackeval==1.3.0` (HOTA; `motmetrics` available as a cross-check), `lap`, `imageio[ffmpeg]`, `matplotlib`, `seaborn`, `pyyaml`, `tensorboard`, `jupyterlab`, `ipykernel`, `nbstripout`.
+- **Key dependencies**: `ultralytics`, `torch`/`torchvision` (CUDA 12), `opencv-python`, `numpy`, `pandas`, `pyarrow`, `pycocotools`, `trackeval==1.3.0` (HOTA; `motmetrics` available as a cross-check), `lap`, `imageio[ffmpeg]`, `matplotlib>=3.9`, `seaborn`, `pyyaml`, `tensorboard`, `jupyterlab`, `ipykernel`, `nbstripout`.
 - **Notebooks** are committed as `.ipynb` with the `nbstripout` git filter installed, so outputs never enter diffs; figures are exported to `runs/figures/` instead.
 - **Devcontainer**: `postCreateCommand` points at `scripts/postcreate.sh`, which runs `scripts/setup_env.sh` and builds the OpenVINS workspace only if `scripts/build_openvins_ws.sh` exists — it doesn't yet, so that step is skipped, not failed. The Dockerfile also installs `tmux` (needed for §1's long-job workflow) and `python3-venv` (needed by `python3 -m venv`), neither of which `osrf/ros:jazzy-desktop-full` ships.
 

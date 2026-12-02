@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Thin CLI: argparse -> load_config -> train() (ARCHITECTURE.md §5, §8).
 
-    scripts/train_seg.py --config configs/train/yolo11s_seg_baseline.yaml \\
+    scripts/train_seg.py --config configs/train/yolo11n_seg_baseline.yaml \\
         --data configs/data/vineyard_seg.yaml --set epochs=200 --set imgsz=1024
 """
 

@@ -3,10 +3,10 @@
 (ARCHITECTURE.md §5, §8). The only GPU consumer downstream of training (§3).
 
     scripts/run_tracking.py \\
-        --weights runs/train/yolo11s_vineyard_baseline/weights/best.pt \\
+        --weights runs/train/yolo11n_2026_grape_seg2/weights/best.pt \\
         --source /media/data/giorgio-audrito/videos/run1_2026_03_27_cam0.mp4 \\
         --tracker configs/track/bytetrack.yaml \\
-        --name yolo11s_vineyard_baseline_bytetrack_conf25 \\
+        --name yolo11n_2026_grape_seg2_bytetrack_conf25 \\
         --sequence run1_2026_03_27_cam0
 """
 

@@ -2,7 +2,7 @@
 # Each combination of `grid` values is applied as --set overrides on top of
 # `tracker` and run against every sequence, appending to
 # runs/eval/<name>/sweep_metrics.csv.
-train_run: yolo11s_vineyard_baseline
+train_run: yolo11n_2026_grape_seg2
 tracker: configs/track/bytetrack.yaml
 sequences:
   - run1_2026_03_27_cam0

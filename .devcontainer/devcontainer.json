@@ -66,10 +66,14 @@
         }
     },
 
-    // Docker runtime arguments needed for NVIDIA GPU acceleration.
+    // Docker runtime arguments needed for NVIDIA GPU acceleration and
+    // enough shared memory for PyTorch DataLoader workers (default 64MB
+    // is too small, and even 2g was still too small for 20-worker
+    // segmentation training and crashed with "unable to allocate shm").
     "runArgs": [
         "--gpus=all", // GPU Support
-        "--runtime=nvidia"
+        "--runtime=nvidia",
+        "--shm-size=8g"
     ],
 
 

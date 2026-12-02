@@ -4,7 +4,7 @@
 # the session so a plain `python ...` resolves to .venv/bin/python.
 #
 #   scripts/tmux_run.sh train_baseline \
-#     python scripts/train_seg.py --config configs/train/yolo11s_seg_baseline.yaml \
+#     python scripts/train_seg.py --config configs/train/yolo11n_seg_baseline.yaml \
 #       --data configs/data/vineyard_seg.yaml --set epochs=200 --set imgsz=1024
 set -euo pipefail
 
