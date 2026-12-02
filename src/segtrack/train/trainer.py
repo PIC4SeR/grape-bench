@@ -18,7 +18,7 @@ from segtrack.utils.seed import seed_everything
 logger = get_logger(__name__)
 
 
-def _resolve_dataset_root(data_cfg: Path, data_yaml: dict) -> Path:
+def _resolve_path_entry(data_cfg: Path, data_yaml: dict) -> Path:
     root = resolve_data_path(data_yaml["path"])
     if not root.exists():
         raise FileNotFoundError(
@@ -28,12 +28,26 @@ def _resolve_dataset_root(data_cfg: Path, data_yaml: dict) -> Path:
     return root
 
 
-def train(cfg: dict, data_cfg: Path) -> Path:
-    """Train a YOLO-seg model per `cfg`. Returns the run directory.
+def _resolve_dataset_root(data_cfg: Path, data_yaml: dict) -> Path:
+    # data.yaml files without `path` list absolute split directories instead.
+    if not data_yaml.get("path"):
+        return data_cfg.parent
+    return _resolve_path_entry(data_cfg, data_yaml)
+
+
+DONE_MARKER = "DONE"
+
+
+def train(cfg: dict, data_cfg: Path, project_dir: Path | None = None) -> Path:
+    """Train a YOLO model per `cfg`. Returns the run directory.
 
     `cfg` must contain `model` (a weights name/path) and `name` (the run
     name); everything else is passed through to `YOLO(...).train(**cfg)`.
-    Fails fast if the dataset path in `data_cfg` does not resolve.
+    Runs land in `project_dir/<name>` (default `RUNS_ROOT/train`). Fails fast
+    if the dataset path in `data_cfg` does not resolve.
+
+    Restartable: a finished run (marked by a `DONE` file) is not retrained,
+    and an interrupted one resumes from `weights/last.pt`.
     """
     import yaml
     from ultralytics import YOLO
@@ -49,8 +63,17 @@ def train(cfg: dict, data_cfg: Path) -> Path:
     name = cfg.pop("name")
     model_name = cfg.pop("model")
 
-    project_dir = RUNS_ROOT / "train"
+    project_dir = Path(project_dir) if project_dir is not None else RUNS_ROOT / "train"
     run_dir = project_dir / name
+    if (run_dir / DONE_MARKER).exists():
+        logger.info("already trained: %s", run_dir)
+        return run_dir
+    last = run_dir / "weights" / "last.pt"
+    if last.exists():
+        logger.info("resuming interrupted run %s", run_dir)
+        YOLO(str(last)).train(resume=True)
+        (run_dir / DONE_MARKER).touch()
+        return run_dir
 
     # Dumped before training starts: project/name is deterministic (exist_ok=True
     # below), so the resolved config is on disk even if training later fails.
@@ -77,7 +100,35 @@ def train(cfg: dict, data_cfg: Path) -> Path:
             **cfg,
         )
 
+    (run_dir / DONE_MARKER).touch()
     return run_dir
+
+
+def evaluate_split(weights: Path, data_cfg: Path, split: str = "test", **kw) -> dict[str, float]:
+    """Score `weights` on one split of `data_cfg`; returns metrics as fractions.
+
+    Keys: `box_precision`, `box_recall`, `box_map50`, `box_map75`, `box_map50_95`,
+    plus the same with a `mask_` prefix for segmentation models. `kw` is
+    forwarded to `YOLO.val` (e.g. `imgsz`, `batch`, `device`, `project`, `name`).
+    """
+    from ultralytics import YOLO
+
+    results = YOLO(str(weights)).val(data=str(data_cfg), split=split, exist_ok=True, plots=False, **kw)
+    metrics = {}
+    groups = [("box", results.box)]
+    if getattr(results, "seg", None) is not None:
+        groups.append(("mask", results.seg))
+    for prefix, m in groups:
+        metrics.update(
+            {
+                f"{prefix}_precision": float(m.mp),
+                f"{prefix}_recall": float(m.mr),
+                f"{prefix}_map50": float(m.map50),
+                f"{prefix}_map75": float(m.map75),
+                f"{prefix}_map50_95": float(m.map),
+            }
+        )
+    return metrics
 
 
 def validate(weights: Path, data_cfg: Path, cfg: dict | None = None) -> Path:

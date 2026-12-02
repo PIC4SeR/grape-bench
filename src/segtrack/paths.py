@@ -12,9 +12,9 @@ from pathlib import Path
 
 REPO_ROOT: Path = Path(__file__).resolve().parents[2]
 
-# ~95% full and shared; artifacts default off of it onto the faster, roomier
-# workspace nvme instead (see ARCHITECTURE.md §5, §9).
-DATA_ROOT: Path = Path(os.environ.get("PT_DATA_ROOT", "/media/data/giorgio-audrito"))
+# Datasets live in <repo>/data unless PT_DATA_ROOT points elsewhere (e.g. a
+# larger disk). data/ is gitignored.
+DATA_ROOT: Path = Path(os.environ.get("PT_DATA_ROOT", str(REPO_ROOT / "data")))
 
 RUNS_ROOT: Path = Path(os.environ.get("PT_RUNS_ROOT", str(REPO_ROOT / "runs")))
 

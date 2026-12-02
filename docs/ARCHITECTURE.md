@@ -45,7 +45,8 @@ A notebook that grows real logic is a bug: move it into `src/segtrack/` and impo
 │   ├── data/                # Ultralytics data.yaml files (dataset root + class names)
 │   ├── train/               # one YAML per training recipe
 │   ├── track/               # one YAML per tracker configuration
-│   └── sweep/               # parameter grids for sweep runs
+│   ├── sweep/               # parameter grids for sweep runs
+│   └── paper/               # the GRAPE paper's protocol, recipes and reported numbers
 ├── src/segtrack/            # THE library — all logic lives here
 │   ├── paths.py             # the only module allowed to know absolute paths
 │   ├── config.py            # YAML load / override / dump
@@ -54,12 +55,16 @@ A notebook that grows real logic is a bug: move it into `src/segtrack/` and impo
 │   ├── track/               # inference + artifact writing
 │   ├── eval/                # metrics computation
 │   ├── viz/                 # figures, overlays, videos
+│   ├── paper/               # reproduction of the paper's Tables 5-7
 │   └── utils/               # logging, seeding, video I/O
 ├── scripts/                 # thin CLIs; argparse -> load_config -> call library
 ├── notebooks/               # numbered, section-headed, import from segtrack
 ├── tests/                   # smoke tests on tiny committed fixtures
 ├── docs/ARCHITECTURE.md     # this file
+├── docs/REPRODUCING.md      # how to reproduce the paper
+├── data/                    # datasets (PT_DATA_ROOT default) — gitignored
 ├── runs/                    # ALL generated artifacts — gitignored
+├── pixi.toml, pixi.lock     # pinned CPU and GPU environments
 ├── pyproject.toml           # package metadata; `pip install -e .`
 ├── requirements.txt
 └── README.md
@@ -190,7 +195,7 @@ Concretely: `viz/` must not import `train/`; `eval/` reads artifacts and must no
 The only module aware of the filesystem outside the repo.
 ```python
 REPO_ROOT: Path
-DATA_ROOT: Path          # env PT_DATA_ROOT, default /media/data/giorgio-audrito
+DATA_ROOT: Path          # env PT_DATA_ROOT, default REPO_ROOT/"data"
 RUNS_ROOT: Path          # env PT_RUNS_ROOT, default REPO_ROOT/"runs"
 def run_dir(kind: str, name: str, create: bool = True) -> Path   # kind: train|track|eval|gt|figures
 ```
@@ -214,6 +219,12 @@ def parse_cvat_video(xml_path: Path) -> CvatSequence
 def cvat_to_mot(xml_path: Path, out_dir: Path, class_map: dict[str, int]) -> Path
 ```
 Must handle: `<track id= label=>` grouping, per-frame `<box>` and `<polygon>`, `outside="1"` (track absent — emit no row and break the segment), `occluded="1"` (emit with reduced visibility), and frame-index rebasing to 1-based. Polygons are converted to RLE via `data/mot.py` so GT and predictions share one code path and cannot drift.
+
+### `data/grape_track.py`, `data/grape_seg.py`, `data/fetch.py`
+GRAPE-Track release layout → per-session YOLO detection datasets (hard-linked images) and MOTChallenge test sequences (`img1/` + `gt/`); GRAPE-Seg release layout → `data.yaml` per session or pooled; Zenodo download with MD5 check, or import of a local copy, with safe archive extraction. `grape_track.resolve_frames` establishes CVAT frame *i* ↔ image and reports every deviation; it raises rather than guess.
+
+### `paper/pipeline.py`, `paper/report.py`
+The reproduction of the paper's Tables 5–7, driven by `configs/paper/protocol.yaml`: `prepare`, `table5`, `table6`, `table7` (restartable), and `write_report` (reproduced vs `reference_results.yaml`). CLI: `scripts/reproduce.py`. See docs/REPRODUCING.md.
 
 ### `data/mot.py`
 ```python
@@ -345,7 +356,8 @@ scripts/tmux_run.sh train_baseline \
 - **GPU**: single RTX 3090 (24 GB). Batch size and `imgsz` in train configs assume that budget.
 - **Python 3.12**, system prefix `/usr`, `PIP_BREAK_SYSTEM_PACKAGES=1`.
 - **The venv is not optional.** The container is `osrf/ros:jazzy-desktop-full` and ships ROS's system OpenCV (`cv2 4.6.0` in `/usr/lib/python3/dist-packages`). Pip-installing `opencv-python` (an ultralytics dependency) system-wide lands in `/usr/local/...`, shadows it, and risks breaking `cv_bridge` and any future OpenVINS work in this container. Use `python3 -m venv --system-site-packages .venv`: ROS modules stay importable inside the venv, while torch/ultralytics/OpenCV stay out of `/usr`. Scripts run via `.venv/bin/python`; notebooks use the `segtrack` kernel registered from that venv.
-- **Numpy** pinned `<2` to match the ROS ABI and the existing 1.26.4.
+- **Numpy** is no longer pinned `<2`. If ROS modules such as `cv_bridge` break inside the devcontainer venv, restore the pin there. The pixi environments have no ROS and use NumPy 2.
+- **pixi** (`pixi.toml`, `pixi.lock`) is the reproducible host-side setup: a CPU environment (`default`) and a GPU one (`gpu`, PyTorch 2.11.0+cu130), both with Ultralytics 8.3.161 as used for the paper.
 - **Disk**: `/media/data` ~95 % full (~103 G) and shared; workspace nvme has ~213 G. Artifacts default to `runs/` on the nvme — see `paths.py`.
 - **Key dependencies**: `ultralytics`, `torch`/`torchvision` (CUDA 12), `opencv-python`, `numpy`, `pandas`, `pyarrow`, `pycocotools`, `trackeval==1.3.0` (HOTA; `motmetrics` available as a cross-check), `lap`, `imageio[ffmpeg]`, `matplotlib>=3.9`, `seaborn`, `pyyaml`, `tensorboard`, `jupyterlab`, `ipykernel`, `nbstripout`.
 - **Notebooks** are committed as `.ipynb` with the `nbstripout` git filter installed, so outputs never enter diffs; figures are exported to `runs/figures/` instead.
@@ -361,11 +373,13 @@ scripts/tmux_run.sh train_baseline \
 | `scripts/postcreate.sh` + devcontainer fix | implemented | `devcontainer.json` now sets `postCreateCommand`; `postcreate.sh` skips the OpenVINS build cleanly when `build_openvins_ws.sh` is absent; `tmux` and `python3-venv` added to the Dockerfile (both were missing, and required by §1's tmux workflow and `setup_env.sh` respectively) |
 | `scripts/setup_env.sh`, `pyproject.toml`, `requirements.txt`, `.gitignore` | implemented | venv + editable install + Jupyter kernel + `nbstripout --install`; `.gitattributes` wires the filter to `*.ipynb` |
 | `paths.py`, `config.py`, `utils/` | implemented | unit-tested (`tests/test_config.py`) |
-| `data/mot.py`, `data/cvat.py` | implemented | unit-tested against a synthetic fixture (`tests/fixtures/cvat/sample.xml`) covering box+polygon tracks, `outside`, and `occluded`; the *real* production CVAT export is still unseen — see Open item |
+| `data/mot.py`, `data/cvat.py` | implemented | unit-tested against synthetic fixtures; `cvat.py` also handles the real GRAPE-Track exports (CVAT *job* exports without `<original_size>`, and bare exports without `<meta>`) |
 | `data/yolo_dataset.py` | implemented | feeds notebook `00`; unit-tested against `tests/fixtures/yolo_dataset/` |
 | `train/trainer.py`, `scripts/train_seg.py`, `scripts/val_seg.py` | implemented, unverified | lazy-imports `ultralytics`/`torch` so the rest of the library stays usable without the GPU stack installed; not yet run end-to-end (no GPU / dataset in the dev sandbox) |
 | `track/artifacts.py`, `track/runner.py`, `scripts/run_tracking.py` | implemented | `artifacts.py` unit-tested (`tests/test_artifacts.py`); `runner.py`'s Ultralytics `Results` conversion is implemented but unverified end-to-end (no GPU) |
-| `eval/trackeval_adapter.py`, `eval/proxy.py`, `scripts/eval_tracking.py` | implemented, unverified | `proxy.py` is unit-tested (`tests/test_proxy.py`) and GT-free by design; `trackeval_adapter.py`'s directory materialization is unit-tested (`_materialize_box_tree`/`_materialize_mask_tree`), but the actual `trackeval` calls are unverified — package not installed in the dev sandbox, see §9 |
+| `eval/trackeval_adapter.py`, `eval/proxy.py`, `scripts/eval_tracking.py` | implemented | box domain verified end to end against `trackeval==1.3.0` (`tests/test_paper.py`: ground truth scored against itself gives 1.0; swapped ids give the expected ID switches). Fixed: `SEQ_INFO` must map sequence → frame count. Mask domain still unverified on real data |
+| `data/grape_track.py`, `data/grape_seg.py`, `data/fetch.py` | implemented | run on all 30 real GRAPE-Track sequences; frame alignment checked visually on 5 of them, including the 4 repaired ones; GRAPE-Seg verified on a stand-in with the published layout only; Zenodo download untested (records not public yet) |
+| `paper/`, `scripts/reproduce.py`, `configs/paper/` | implemented | full chain verified with `--smoke` on CPU; full GPU reproduction not yet run |
 | `viz/style.py`, `viz/overlay.py`, `viz/video.py`, `viz/plots.py` | implemented | palette validated with the dataviz skill's CVD checker; `overlay.py` unit-tested, `video.py`/`plots.py` manually verified against synthetic runs |
 | `scripts/tmux_run.sh`, `scripts/sweep_trackers.py`, `scripts/render_video.py` | implemented | `tmux_run.sh` manually verified (session + log file); `sweep_trackers.py` composes already-tested `run_tracking`/`evaluate`, unverified end-to-end |
 | `notebooks/00`–`04` | implemented | composition-only, each cell parses; not executed against real artifacts (none exist yet) |
@@ -374,4 +388,4 @@ scripts/tmux_run.sh train_baseline \
 
 ### Open item
 
-The labeled YOLO-seg dataset path is still not known. `configs/data/vineyard_seg.yaml` ships with a marked placeholder under `PT_DATA_ROOT`, and `train_seg.py` fails fast with an explicit message if it does not resolve. `data/cvat.py` is verified against a hand-built synthetic fixture, not a real CVAT export — re-verify once one exists, in particular the `<meta><task>` shape CVAT actually emits (assumed here: `size`, `original_size/width`, `original_size/height`) and the frame-rate assumption (CVAT-for-video doesn't carry fps; `cvat_to_mot`'s `fps` parameter defaults to 30 and should be passed explicitly per sequence). `eval/trackeval_adapter.py` similarly needs a first real run against the installed `trackeval==1.3.0` package to confirm the `SKIP_SPLIT_FOL`/`SEQ_INFO`/`TRACKER_SUB_FOLDER` config keys used here match that version.
+GPU reproduction of Tables 5–7 has not been run with this code yet, and the paper's protocol assumptions listed in docs/REPRODUCING.md need confirming by the authors. The legacy `configs/data/vineyard_seg.yaml` still points at a dev-container path.

@@ -1,0 +1,22 @@
+# Table 4 of the paper applied to YOLOv8n-seg, the recipe used for Table 7
+# ("trained using the same optimization settings and data-augmentation
+# parameters reported in Table 4"). Anything not listed here keeps the
+# Ultralytics 8.3.161 default.
+model: yolov8n-seg.pt # pretrained YOLOv8n-seg weights
+imgsz: 640
+epochs: 200
+batch: 8
+optimizer: AdamW
+lr0: 0.001
+seed: 42
+degrees: 15.0
+translate: 0.15
+shear: 5.0
+perspective: 0.001
+mixup: 0.3
+copy_paste: 0.1
+erasing: 0.2
+fliplr: 0.5
+scale: 0.2
+hsv_h: 0.05
+hsv_s: 0.7

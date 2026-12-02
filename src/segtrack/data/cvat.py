@@ -31,9 +31,12 @@ class CvatAnnotation:
 
 @dataclass
 class CvatSequence:
-    width: int
-    height: int
-    n_frames: int
+    # None when the export does not carry them: CVAT *job* exports have no
+    # <original_size>, and bare exports have no <meta> at all. Callers then
+    # take them from the frames themselves.
+    width: int | None
+    height: int | None
+    n_frames: int | None
     annotations: list[CvatAnnotation] = field(default_factory=list)
 
 
@@ -49,20 +52,32 @@ def _parse_points(points: str) -> list[tuple[float, float]]:
     return pts
 
 
+def _optional_int(text: str | None) -> int | None:
+    return int(float(text)) if text not in (None, "") else None
+
+
 def parse_cvat_video(xml_path: Path) -> CvatSequence:
-    """Parse a CVAT-for-video export into per-frame annotations, 1-based."""
+    """Parse a CVAT-for-video (XML 1.1) export into per-frame annotations, 1-based.
+
+    Accepts task exports (`<meta><task>`), job exports (`<meta><job>`, no
+    `<original_size>`) and bare exports with no `<meta>`; whatever the export
+    does not state comes back as None.
+    """
     xml_path = Path(xml_path)
     root = ET.parse(xml_path).getroot()
+    if root.tag != "annotations":
+        raise ValueError(f"{xml_path}: root element is <{root.tag}>, expected <annotations>")
 
-    task = root.find(".//meta/task")
-    if task is None:
-        raise ValueError(f"{xml_path}: missing <meta><task> — not a CVAT-for-video export")
-    size_elem = task.find("original_size")
-    if size_elem is None:
-        raise ValueError(f"{xml_path}: missing <original_size>")
-    width = int(float(size_elem.findtext("width")))
-    height = int(float(size_elem.findtext("height")))
-    n_frames = int(float(task.findtext("size", default="0")))
+    meta = root.find("meta/task")
+    if meta is None:
+        meta = root.find("meta/job")
+    width = height = n_frames = None
+    if meta is not None:
+        n_frames = _optional_int(meta.findtext("size"))
+        size_elem = meta.find("original_size")
+        if size_elem is not None:
+            width = _optional_int(size_elem.findtext("width"))
+            height = _optional_int(size_elem.findtext("height"))
 
     annotations: list[CvatAnnotation] = []
     for track in root.findall("track"):
@@ -123,12 +138,29 @@ def _write_seqinfo(path: Path, name: str, width: int, height: int, n_frames: int
     )
 
 
-def cvat_to_mot(xml_path: Path, out_dir: Path, class_map: dict[str, int], fps: float = 30.0) -> Path:
+def cvat_to_mot(
+    xml_path: Path,
+    out_dir: Path,
+    class_map: dict[str, int],
+    fps: float = 30.0,
+    width: int | None = None,
+    height: int | None = None,
+    n_frames: int | None = None,
+) -> Path:
     """Convert a CVAT-for-video XML into the §4.3 GT layout under `out_dir`.
 
     `out_dir` should be `paths.run_dir("gt", sequence_name)`. Returns `out_dir`.
+    `width`/`height`/`n_frames` override (or fill in) what the export states;
+    pass them from the actual frames. With `n_frames` given, annotations on
+    frames past the end of the sequence are dropped.
     """
     seq = parse_cvat_video(xml_path)
+    width = width or seq.width
+    height = height or seq.height
+    n_frames = n_frames or seq.n_frames
+    if width is None or height is None or n_frames is None:
+        raise ValueError(f"{xml_path}: frame size/count not in the export; pass width, height and n_frames")
+
     out_dir = Path(out_dir)
     gt_dir = out_dir / "gt"
     gt_dir.mkdir(parents=True, exist_ok=True)
@@ -136,6 +168,8 @@ def cvat_to_mot(xml_path: Path, out_dir: Path, class_map: dict[str, int], fps: f
     rows = []
     masks: dict[str, dict] = {}
     for ann in seq.annotations:
+        if ann.frame > n_frames:
+            continue
         if ann.label not in class_map:
             raise KeyError(f"label {ann.label!r} not in class_map {sorted(class_map)}")
         cls = class_map[ann.label]
@@ -144,7 +178,7 @@ def cvat_to_mot(xml_path: Path, out_dir: Path, class_map: dict[str, int], fps: f
         if ann.polygon is not None:
             x, y, w, h = _polygon_bbox(ann.polygon)
             flat = [coord for pt in ann.polygon for coord in pt]
-            rle = polygons_to_rle([flat], seq.height, seq.width)
+            rle = polygons_to_rle([flat], height, width)
             masks[f"{ann.frame}:{ann.track_id}"] = rle
         else:
             x, y, w, h = ann.box
@@ -158,6 +192,6 @@ def cvat_to_mot(xml_path: Path, out_dir: Path, class_map: dict[str, int], fps: f
     with open(gt_dir / "masks.json", "w") as f:
         json.dump(masks, f)
 
-    _write_seqinfo(out_dir / "seqinfo.ini", name=out_dir.name, width=seq.width, height=seq.height, n_frames=seq.n_frames, fps=fps)
+    _write_seqinfo(out_dir / "seqinfo.ini", name=out_dir.name, width=width, height=height, n_frames=n_frames, fps=fps)
 
     return out_dir

@@ -1,0 +1,21 @@
+# Table 4 of the paper: YOLOv8n detection recipe used for Table 5.
+# Keys are Ultralytics train() arguments; anything not listed here keeps the
+# Ultralytics 8.3.161 default (e.g. patience=100, mosaic=1.0, hsv_v=0.4).
+model: yolov8n.pt # pretrained YOLOv8n weights
+imgsz: 640
+epochs: 200
+batch: 8
+optimizer: AdamW
+lr0: 0.001
+seed: 42
+degrees: 15.0 # rotation
+translate: 0.15
+shear: 5.0
+perspective: 0.001
+mixup: 0.3
+copy_paste: 0.1
+erasing: 0.2 # random erasing
+fliplr: 0.5
+scale: 0.2
+hsv_h: 0.05
+hsv_s: 0.7

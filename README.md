@@ -2,6 +2,10 @@
 
 ![grape-bench cover](docs/assets/cover.png)
 
+**[Project page](https://audritogiorgio.github.io/GRAPE/)** ·
+[Reproduce the paper](docs/REPRODUCING.md) ·
+[Architecture](docs/ARCHITECTURE.md)
+
 A bench for **detecting and tracking vineyard grape bunches** in video walked or
 driven through a vineyard row. Under the hood it's a YOLO instance segmentation +
 multi-object tracking pipeline: fine-tune YOLO-seg to segment grape bunches, run and
@@ -15,6 +19,38 @@ Full developer-facing contract — directory layout, artifact schemas, module
 contracts, naming conventions — lives in **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
 This file is just the quickstart.
 
+## Reproduce the paper
+
+This repository contains the code behind the Technical Validation of *GRAPE: A
+multi-season vineyard image dataset for grape cluster detection and tracking*
+(Tables 5–7). Dataset overview, figures and downloads are on the
+**[GRAPE project page](https://audritogiorgio.github.io/GRAPE/)**.
+
+<p align="center">
+  <img src="docs/assets/vineyard_layout.png" width="720"
+       alt="Vineyard layout: GRAPE-Seg covers row 2, split into train (60 %), val (20 %) and test (20 %) along the row; GRAPE-Track uses five short sections, four in row 10 (train 1–3, val 4) and one in row 2 (test 5)">
+</p>
+<p align="center"><em>Where each dataset was recorded in the vineyard, and how
+the recordings are split for training, validation and testing (Fig. 3 of the paper).</em></p>
+
+On a Linux machine with an NVIDIA GPU and [pixi](https://pixi.sh):
+
+```bash
+pixi run -e gpu fetch       # GRAPE-Track + GRAPE-Seg from Zenodo -> data/
+pixi run -e gpu reproduce   # train, track, score -> runs/paper/report.md
+```
+
+The report lists each reproduced number next to the paper's. To check your
+setup on CPU in a few minutes first, run `pixi run smoke`. Steps, options,
+the encoded protocol, its assumptions and known data issues are described in
+**[docs/REPRODUCING.md](docs/REPRODUCING.md)**.
+
+| Dataset | Zenodo |
+|---|---|
+| GRAPE-Track (detection + tracking) | [10.5281/zenodo.22960111](https://doi.org/10.5281/zenodo.22960111) |
+| GRAPE-Seg (instance segmentation) | [10.5281/zenodo.22960131](https://doi.org/10.5281/zenodo.22960131) |
+| GRAPE-Bag (ROS 2 bags; not needed here) | [10.5281/zenodo.22957213](https://doi.org/10.5281/zenodo.22957213) |
+
 ## Demo
 
 Tracking in action — output of `scripts/run_tracking.py` rendered with
@@ -26,8 +62,16 @@ Tracking in action — output of `scripts/run_tracking.py` rendered with
 
 ## Install
 
-Inside the devcontainer (`osrf/ros:jazzy-desktop-full` + CUDA), or any machine with
-Python 3.12 and a working `git`:
+With [pixi](https://pixi.sh) (recommended), nothing else is needed. The
+environments are pinned in `pixi.lock`:
+
+```bash
+pixi run test              # CPU environment: tests, data preparation, scoring
+pixi run -e gpu <task>     # GPU environment (CUDA 13): training and inference
+pixi shell -e gpu          # a shell with the GPU environment active
+```
+
+Alternatively, inside the devcontainer (`osrf/ros:jazzy-desktop-full` + CUDA):
 
 ```bash
 bash scripts/setup_env.sh   # creates .venv, installs segtrack editable, registers the Jupyter kernel
@@ -42,7 +86,7 @@ Two environment variables matter, both optional:
 
 | Variable | Default | What |
 |---|---|---|
-| `PT_DATA_ROOT` | `/media/data/giorgio-audrito` | dataset root that `configs/data/*.yaml` paths resolve against |
+| `PT_DATA_ROOT` | `<repo>/data` | dataset root that `configs/data/*.yaml` paths resolve against |
 | `PT_RUNS_ROOT` | `<repo>/runs` | where all generated artifacts land |
 
 ## Dataset
@@ -111,12 +155,12 @@ outputs never enter diffs. Figures are exported to `runs/figures/`.
 ## Tests
 
 ```bash
-pytest
+pixi run test   # or `pytest` inside the devcontainer venv
 ```
 
-Smoke tests run against tiny fixtures in `tests/fixtures/` — no dataset, GPU, or model
-weights required (CVAT round-trip, RLE round-trip, artifact round-trip, overlay
-rendering).
+Tests run against tiny fixtures and synthetic data — no dataset, GPU, or model
+weights required (CVAT parsing, GRAPE-Track frame mapping and label conversion,
+TrackEval scoring, RLE and artifact round-trips, overlay rendering).
 
 ## Adding things
 

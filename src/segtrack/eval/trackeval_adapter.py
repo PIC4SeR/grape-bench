@@ -75,7 +75,8 @@ def _flatten_results(output_res: dict, dataset_name: str, domain: str) -> pd.Dat
 def _metrics_list():
     import trackeval
 
-    return [trackeval.metrics.HOTA(), trackeval.metrics.CLEAR(), trackeval.metrics.Identity()]
+    quiet = {"PRINT_CONFIG": False}
+    return [trackeval.metrics.HOTA(), trackeval.metrics.CLEAR(quiet), trackeval.metrics.Identity(quiet)]
 
 
 def _run_evaluator(dataset) -> dict:
@@ -105,7 +106,7 @@ def _materialize_box_tree(gt_dirs: list[Path], track_run_dirs: list[Path], root:
     for gt_dir in gt_dirs:
         gt_dir = Path(gt_dir)
         seq = gt_dir.name
-        seq_info[seq] = {"seq_length": _seq_len(gt_dir)}
+        seq_info[seq] = _seq_len(gt_dir)  # TrackEval: {sequence: number of frames}
 
         gt_df = read_mot(gt_dir / "gt" / "gt.txt")
         gt_df["cls"] = _BOX_CLASS_ID
@@ -172,7 +173,7 @@ def _materialize_mask_tree(gt_dirs: list[Path], track_run_dirs: list[Path], root
     for gt_dir in gt_dirs:
         gt_dir = Path(gt_dir)
         seq = gt_dir.name
-        seq_info[seq] = {"seq_length": _seq_len(gt_dir)}
+        seq_info[seq] = _seq_len(gt_dir)  # TrackEval: {sequence: number of frames}
 
         gt_df = read_mot(gt_dir / "gt" / "gt.txt")
         with open(gt_dir / "gt" / "masks.json") as f:

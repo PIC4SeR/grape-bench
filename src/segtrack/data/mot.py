@@ -32,6 +32,10 @@ def write_mot(df: pd.DataFrame, path: Path) -> None:
 def read_mot(path: Path) -> pd.DataFrame:
     """Read a MOT CSV, inferring track-result (10-col) vs GT (9-col) naming by width."""
     path = Path(path)
+    if path.stat().st_size == 0:
+        # A tracker that confirmed no track writes an empty file.
+        empty = pd.DataFrame({c: pd.Series(dtype="float32") for c in TRACK_COLUMNS})
+        return empty.astype({"frame": "int32", "track_id": "int32"})
     raw = pd.read_csv(path, header=None)
     n = raw.shape[1]
     if n == len(TRACK_COLUMNS):

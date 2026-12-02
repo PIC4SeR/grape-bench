@@ -1,0 +1,73 @@
+# Experimental protocol of the GRAPE data descriptor ("GRAPE: A multi-season
+# vineyard image dataset for grape cluster detection and tracking").
+#
+# This file is the single source of truth for scripts/reproduce.py: every
+# split, session, recipe and tracker that produced Tables 5-7 is named here.
+# Each entry cites the sentence of the paper it implements. Entries marked
+# ASSUMPTION are not stated in the paper; see docs/REPRODUCING.md.
+
+# Six acquisition sessions (Table 1).
+sessions:
+  - "2025_06_27"
+  - "2025_07_11"
+  - "2025_07_28"
+  - "2025_08_14"
+  - "2025_09_11"
+  - "2025_10_02"
+
+# Zenodo records (Data Availability, refs [17]-[19]).
+zenodo:
+  grape_track: 22960111 # https://doi.org/10.5281/zenodo.22960111
+  grape_bag: 22957213 # https://doi.org/10.5281/zenodo.22957213 (not needed for Tables 5-7)
+  grape_seg: 22960131 # https://doi.org/10.5281/zenodo.22960131
+
+grape_track:
+  # "Users should use splits 1-3 as training set, split 4 as validation set
+  # and split 5 for testing" (Data Records, Fig. 3). Splits 1-4 are the four
+  # row-10 sections; split 5 is the row-2 section.
+  splits:
+    train: [split10_1, split10_2, split10_3]
+    val: [split10_4]
+    test: [split02_1]
+  class_names: { 0: grape }
+
+  # Known packaging problems in the GRAPE-Track archives, and how preparation
+  # handles them. Each fix only applies if its condition is actually found, so
+  # a corrected release needs no change here. See docs/REPRODUCING.md.
+  fixes:
+    # frames/ also holds the 301 frames of split10_1/2025_08_14 and that
+    # sequence's timestamp file; remove them so the 489 frames match CVAT.
+    split02_1/2025_08_14:
+      drop_frames_of: split10_1/2025_08_14
+
+# Table 5: "Each model is trained on the training section of each session and
+# validated on the validation section. The reported results are evaluated on
+# the test section." One detector per session.
+detection:
+  recipe: configs/paper/train_detect.yaml
+  eval_split: test
+
+# Table 6: BoT-SORT and ByteTrack associate the detections of each session's
+# detector over each sequence; scored with HOTA, DetA, AssA, MOTA, IDF1, IDSW.
+tracking:
+  # ASSUMPTION: scored on the test-split sequence of each session (split02_1),
+  # with the detector trained for that session (Table 5).
+  eval_split: test
+  trackers:
+    BoT-SORT: configs/paper/trackers/botsort.yaml
+    ByteTrack: configs/paper/trackers/bytetrack.yaml
+  # ASSUMPTION: Ultralytics' tracking defaults otherwise (conf 0.1, imgsz 640).
+  predict: {}
+
+# Table 7: YOLOv8n-seg on GRAPE-Seg, "trained using the same optimization
+# settings and data-augmentation parameters reported in Table 4".
+segmentation:
+  recipe: configs/paper/train_segment.yaml
+  # GRAPE-Seg folder of one session (Fig. 5).
+  session_dir: "row02_{session}_yolo"
+  # ASSUMPTION: one model per session, plus one model trained on the union of
+  # all sessions ("complete dataset" row), each scored on its test split.
+  per_session: true
+  complete: true
+  eval_split: test
+  class_names: { 0: grape }
